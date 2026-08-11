@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamBox — Subscribe</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f13;
+      color: #e4e4e7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #1a1a23;
+      border: 1px solid #2a2a35;
+      border-radius: 16px;
+      padding: 40px 32px;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .logo span { color: #6366f1; }
+
+    .tagline {
+      text-align: center;
+      color: #71717a;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    /* ── Plan box ───────────────────────────── */
+    .plan {
+      border: 2px solid #6366f1;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: -11px;
+      left: 20px;
+      background: #6366f1;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .plan-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .plan-price { font-size: 32px; font-weight: 700; color: #fff; }
+    .plan-price small { font-size: 14px; color: #71717a; font-weight: 400; }
+
+    .plan-features {
+      margin-top: 12px;
+      list-style: none;
+      font-size: 13px;
+      color: #a1a1aa;
+    }
+
+    .plan-features li { padding: 3px 0; }
+    .plan-features li::before { content: "✓ "; color: #6366f1; font-weight: 700; }
+
+    /* ── Form ───────────────────────────────── */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #a1a1aa;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      background: #12121a;
+      color: #e4e4e7;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 16px;
+    }
+
+    input:focus { border-color: #6366f1; }
+
+    input::placeholder { color: #52525b; }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #6366f1;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+
+    .btn:hover { background: #4f46e5; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .error {
+      color: #f87171;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #52525b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">Stream<span>Box</span></div>
+    <p class="tagline">Unlimited movies &amp; shows. Cancel anytime.</p>
+
+    <!-- Plan -->
+    <div class="plan">
+      <span class="plan-badge">Popular</span>
+      <div class="plan-name">Premium Plan</div>
+      <div class="plan-price">₹299 <small>/ month</small></div>
+      <ul class="plan-features">
+        <li>Unlimited HD streaming</li>
+        <li>Watch on any device</li>
+        <li>Ad-free experience</li>
+        <li>New releases every week</li>
+      </ul>
+    </div>
+
+    <!-- Form -->
+    <form id="subscribeForm">
+      <label for="email">Email (optional)</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="you@example.com"
+      />
+
+      <label for="phone">Phone Number *</label>
+      <input
+        type="tel"
+        id="phone"
+        name="phone"
+        placeholder="9876543210"
+        required
+        maxlength="10"
+        pattern="[6-9][0-9]{9}"
+      />
+
+      <button type="submit" class="btn" id="payBtn">Subscribe — ₹299</button>
+
+      <p class="error" id="errorMsg"></p>
+    </form>
+  </div>
+
+  <p class="footer">Payments secured by Cashfree</p>
+
+  <!-- Cashfree JS SDK -->
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
+  <script>
+    const form  = document.getElementById("subscribeForm");
+    const btn   = document.getElementById("payBtn");
+    const errEl = document.getElementById("errorMsg");
+
+    function showError(msg) {
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errEl.style.display = "none";
+
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!/^[6-9][0-9]{9}$/.test(phone)) {
+        showError("Enter a valid 10-digit Indian phone number");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Processing…";
+
+      try {
+        // 1. Create order on our backend
+        const res = await fetch("/api/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_email: email,
+            customer_phone: phone,
+            plan_id: "premium",
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.details || data.error || "Order creation failed");
+        }
+
+        // 2. Open Cashfree checkout
+        const cashfree = Cashfree({ mode: "sandbox" });
+        // ↑ Change to "production" when going live
+
+        await cashfree.checkout({
+          paymentSessionId: data.payment_session_id,
+          redirectTarget: "_self",
+        });
+
+      } catch (err) {
+        showError(err.message);
+        btn.disabled = false;
+        btn.textContent = "Subscribe — ₹299";
+      }
+    });
+  </script>
+</body>
+</html>
